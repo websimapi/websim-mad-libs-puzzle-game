@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { config } from './config.js';
-import { getRandomSuggestion } from './suggestions.js';
+import { config } from '../config.js';
 
-// Solo Mode Component
-function SoloMode() {
+export function SoloMode({ room }) {
     const [gameState, setGameState] = useState('start'); 
     const [story, setStory] = useState(null);
     const [userInputs, setUserInputs] = useState({});
@@ -12,9 +10,6 @@ function SoloMode() {
     const [ghostTimes, setGhostTimes] = useState([]);
     const [isGeneratingImage, setIsGeneratingImage] = useState(false);
     const [inputError, setInputError] = useState('');
-    
-    // Initialize WebSocket for multiplayer features
-    const room = new WebsimSocket();
     
     // Fetch ghost times on component mount
     useEffect(() => {
@@ -78,7 +73,6 @@ function SoloMode() {
         } catch (error) {
             console.error("Error generating story template:", error);
             setInputError("Failed to generate story. Please try again.");
-            setGameState('start');
         }
     };
     
@@ -90,25 +84,38 @@ function SoloMode() {
         setInputError('');
     };
     
+    const getRandomSuggestion = (type) => {
+        const suggestions = config.storyConfig.defaultSuggestions[type.toLowerCase()] || [];
+        if (suggestions.length === 0) return "placeholder";
+        
+        return suggestions[Math.floor(Math.random() * suggestions.length)];
+    };
+    
     const generateFilledStory = () => {
-        // Auto-fill any empty blanks with suggestions
-        const filledInputs = { ...userInputs };
+        // Check if all inputs are filled, if not, use suggestions
+        const finalInputs = { ...userInputs };
+        let emptyCount = 0;
         
         story.blanks.forEach(blank => {
-            if (!filledInputs[blank.id] || !filledInputs[blank.id].trim()) {
-                // Generate a suggestion for this blank type
-                filledInputs[blank.id] = getRandomSuggestion(blank.type);
+            if (!finalInputs[blank.id] || !finalInputs[blank.id].trim()) {
+                // Generate a random suggestion for this type
+                finalInputs[blank.id] = getRandomSuggestion(blank.type);
+                emptyCount++;
             }
         });
         
-        // Update the user inputs with any auto-filled values
-        setUserInputs(filledInputs);
+        if (emptyCount > 0) {
+            // Inform the user that some blanks were auto-filled
+            setInputError(`${emptyCount} blank(s) were automatically filled with suggested words.`);
+        }
+        
         setGameState('generating');
+        setUserInputs(finalInputs);
         
         // Replace blanks in story template with user inputs
         let filled = story.template;
         story.blanks.forEach(blank => {
-            filled = filled.replace(`[${blank.type}]`, filledInputs[blank.id]);
+            filled = filled.replace(`[${blank.type}]`, finalInputs[blank.id]);
         });
         
         setFilledStory(filled);
@@ -175,44 +182,6 @@ function SoloMode() {
         setInputError('');
     };
     
-    const renderStoryWithInputs = () => {
-        if (!story) return null;
-        
-        let templateParts = story.template.split(/(\[.*?\])/g);
-        let currentBlankIndex = 0;
-        
-        return (
-            <div className="story-container" style={{marginBottom: '20px'}}>
-                {templateParts.map((part, index) => {
-                    if (part.match(/\[.*?\]/)) {
-                        // This is a blank, replace with input field
-                        const blankType = part.replace(/[\[\]]/g, '');
-                        const blankId = story.blanks[currentBlankIndex].id;
-                        const placeholder = `Enter ${blankType.toLowerCase()}`;
-                        
-                        const inputField = (
-                            <input
-                                key={`blank-${index}`}
-                                type="text"
-                                className="inline-input"
-                                value={userInputs[blankId] || ''}
-                                onChange={(e) => handleInputChange(blankId, e.target.value)}
-                                placeholder={placeholder}
-                            />
-                        );
-                        
-                        currentBlankIndex++;
-                        return inputField;
-                    } else {
-                        // Regular text
-                        return <span key={`text-${index}`}>{part}</span>;
-                    }
-                })}
-            </div>
-        );
-    };
-    
-    // Start Game Screen
     if (gameState === 'start') {
         return (
             <div className="card">
@@ -252,7 +221,6 @@ function SoloMode() {
         );
     }
     
-    // Loading Screen
     if (gameState === 'loading') {
         return (
             <div className="card">
@@ -262,12 +230,49 @@ function SoloMode() {
         );
     }
     
-    // Input Screen - Story with blanks to fill in
     if (gameState === 'input') {
+        // Convert template to JSX with inline input fields
+        const renderStoryWithInputs = () => {
+            if (!story) return null;
+            
+            let templateParts = story.template.split(/(\[.*?\])/g);
+            let currentBlankIndex = 0;
+            
+            return (
+                <div className="story-container" style={{marginBottom: '20px'}}>
+                    {templateParts.map((part, index) => {
+                        if (part.match(/\[.*?\]/)) {
+                            // This is a blank, replace with input field
+                            const blankType = part.replace(/[\[\]]/g, '');
+                            const blankId = story.blanks[currentBlankIndex].id;
+                            const placeholder = `Enter ${blankType.toLowerCase()}`;
+                            
+                            const inputField = (
+                                <input
+                                    key={`blank-${index}`}
+                                    type="text"
+                                    className="inline-input"
+                                    value={userInputs[blankId] || ''}
+                                    onChange={(e) => handleInputChange(blankId, e.target.value)}
+                                    placeholder={placeholder}
+                                />
+                            );
+                            
+                            currentBlankIndex++;
+                            return inputField;
+                        } else {
+                            // Regular text
+                            return <span key={`text-${index}`}>{part}</span>;
+                        }
+                    })}
+                </div>
+            );
+        };
+
         return (
             <div>
                 <div className="card">
-                    <h2>{story?.title || 'Fill in the Blanks'}</h2>
+                    <h2>{story.title || 'Fill in the Blanks'}</h2>
                     
                     {renderStoryWithInputs()}
                     
@@ -276,12 +281,11 @@ function SoloMode() {
                     <div className="blank-hints">
                         <h3>Word List:</h3>
                         <ul>
-                            {story?.blanks.map((blank) => (
+                            {story.blanks.map((blank) => (
                                 <li key={blank.id}>
                                     <strong>{blank.type.charAt(0).toUpperCase() + blank.type.slice(1).toLowerCase()}</strong>
                                     {blank.description ? ` - ${blank.description}` : ''}
-                                    {!userInputs[blank.id] || !userInputs[blank.id].trim() ? 
-                                        <span className="ghost"> (will auto-suggest a word)</span> : ''}
+                                    <small> (leave blank for auto-suggestion)</small>
                                 </li>
                             ))}
                         </ul>
@@ -322,7 +326,6 @@ function SoloMode() {
         );
     }
     
-    // Generation in Progress screen
     if (gameState === 'generating') {
         return (
             <div className="card">
@@ -332,12 +335,11 @@ function SoloMode() {
         );
     }
     
-    // Final Puzzle Screen
     if (gameState === 'puzzle') {
         return (
             <div>
                 <div className="card">
-                    <h2>{story?.title || 'Your Story'}</h2>
+                    <h2>{story.title || 'Your Story'}</h2>
                     <div className="story-container">
                         <p>{filledStory}</p>
                     </div>
@@ -358,8 +360,4 @@ function SoloMode() {
             </div>
         );
     }
-    
-    return null;
 }
-
-export default SoloMode;

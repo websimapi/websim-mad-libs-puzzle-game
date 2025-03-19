@@ -23,7 +23,22 @@ export const config = {
             "number",
             "food",
             "emotion"
-        ]
+        ],
+        
+        // Default word suggestions for blank types
+        defaultSuggestions: {
+            "adjective": ["funny", "silly", "happy", "strange", "colorful", "giant", "tiny", "sparkly"],
+            "noun": ["robot", "dinosaur", "unicorn", "mountain", "spaceship", "wizard", "tree", "castle"],
+            "verb": ["dance", "jump", "sing", "sprint", "fly", "swim", "crawl", "laugh"],
+            "adverb": ["quickly", "slowly", "loudly", "silently", "cheerfully", "suddenly", "carefully"],
+            "name": ["Alex", "Sam", "Riley", "Jordan", "Taylor", "Casey", "Morgan", "Robin"],
+            "place": ["beach", "moon", "forest", "mountain", "castle", "city", "island", "cave"],
+            "animal": ["dragon", "penguin", "tiger", "dolphin", "owl", "lion", "panda", "fox"],
+            "color": ["blue", "purple", "green", "rainbow", "golden", "scarlet", "turquoise"],
+            "number": ["seven", "thirteen", "hundred", "million", "dozen", "three", "thousand"],
+            "food": ["pizza", "ice cream", "cookies", "chocolate", "tacos", "spaghetti", "cake"],
+            "emotion": ["excited", "surprised", "curious", "joyful", "amazed", "nervous", "proud"]
+        }
     },
     
     // Image generation settings
@@ -53,4 +68,3 @@ export const config = {
         defaultDifficulty: "medium"
     }
 };
-

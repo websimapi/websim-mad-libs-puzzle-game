@@ -1,13 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-// Global Chat Component
-function GlobalChat() {
+export function GlobalChat({ room }) {
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState('');
     const messagesEndRef = useRef(null);
-    
-    // Initialize WebSocket for multiplayer features
-    const room = new WebsimSocket();
     
     // Get stored messages when component mounts
     useEffect(() => {
@@ -79,5 +75,3 @@ function GlobalChat() {
         </div>
     );
 }
-
-export default GlobalChat;

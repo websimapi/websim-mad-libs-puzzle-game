@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { config } from './config.js';
-import SoloMode from './soloMode.js';
-import GlobalChat from './globalChat.js';
+import { SoloMode } from './components/SoloMode.js';
+import { GlobalChat } from './components/GlobalChat.js';
 
 // Initialize WebSocket for multiplayer features
 const room = new WebsimSocket();
@@ -43,8 +43,8 @@ function App() {
                 </button>
             </div>
             
-            {activeTab === 'solo' && <SoloMode />}
-            {activeTab === 'chat' && <GlobalChat />}
+            {activeTab === 'solo' && <SoloMode room={room} />}
+            {activeTab === 'chat' && <GlobalChat room={room} />}
         </div>
     );
 }
