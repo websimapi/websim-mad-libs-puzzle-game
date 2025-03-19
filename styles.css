@@ -124,6 +124,10 @@ body {
 .story-container {
     line-height: 1.8;
     font-size: 1.1rem;
+    padding: 15px;
+    background-color: var(--light-gray);
+    border-radius: 5px;
+    margin-bottom: 20px;
 }
 
 .chat-container {
@@ -232,4 +236,3 @@ body {
         margin-bottom: 15px;
     }
 }
-

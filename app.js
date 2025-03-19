@@ -264,6 +264,12 @@ function SoloMode() {
             <div>
                 <div className="card">
                     <h2>{story.title || 'Fill in the Blanks'}</h2>
+                    
+                    <div className="story-container" style={{marginBottom: '20px'}}>
+                        <h3>Story Template:</h3>
+                        <p>{story.template}</p>
+                    </div>
+                    
                     <p>Complete the story by filling in all the blanks below:</p>
                     
                     {inputError && <div style={{color: 'red', margin: '10px 0'}}>{inputError}</div>}
