@@ -226,6 +226,48 @@ body {
     font-style: italic;
 }
 
+.inline-input {
+    background-color: rgba(74, 111, 165, 0.1);
+    border: 1px dashed var(--primary-color);
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin: 0 4px;
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--secondary-color);
+    min-width: 120px;
+    max-width: 200px;
+    transition: all 0.3s ease;
+}
+
+.inline-input:focus {
+    background-color: white;
+    border-color: var(--accent-color);
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(79, 195, 200, 0.3);
+}
+
+.inline-input::placeholder {
+    color: var(--primary-color);
+    opacity: 0.6;
+}
+
+.blank-hints {
+    background-color: var(--light-gray);
+    padding: 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.blank-hints ul {
+    list-style-type: none;
+    margin-top: 10px;
+}
+
+.blank-hints li {
+    padding: 5px 0;
+}
+
 @media (max-width: 768px) {
     .header {
         flex-direction: column;

@@ -260,44 +260,68 @@ function SoloMode() {
     }
     
     if (gameState === 'input') {
+        // Convert template to JSX with inline input fields
+        const renderStoryWithInputs = () => {
+            if (!story) return null;
+            
+            let templateParts = story.template.split(/(\[.*?\])/g);
+            let currentBlankIndex = 0;
+            
+            return (
+                <div className="story-container" style={{marginBottom: '20px'}}>
+                    {templateParts.map((part, index) => {
+                        if (part.match(/\[.*?\]/)) {
+                            // This is a blank, replace with input field
+                            const blankType = part.replace(/[\[\]]/g, '');
+                            const blankId = story.blanks[currentBlankIndex].id;
+                            const placeholder = `Enter ${blankType.toLowerCase()}`;
+                            
+                            const inputField = (
+                                <input
+                                    key={`blank-${index}`}
+                                    type="text"
+                                    className="inline-input"
+                                    value={userInputs[blankId] || ''}
+                                    onChange={(e) => handleInputChange(blankId, e.target.value)}
+                                    placeholder={placeholder}
+                                />
+                            );
+                            
+                            currentBlankIndex++;
+                            return inputField;
+                        } else {
+                            // Regular text
+                            return <span key={`text-${index}`}>{part}</span>;
+                        }
+                    })}
+                </div>
+            );
+        };
+
         return (
             <div>
                 <div className="card">
                     <h2>{story.title || 'Fill in the Blanks'}</h2>
                     
-                    <div className="story-container" style={{marginBottom: '20px'}}>
-                        <h3>Story Template:</h3>
-                        <p>{story.template}</p>
-                    </div>
-                    
-                    <p>Complete the story by filling in all the blanks below:</p>
+                    {renderStoryWithInputs()}
                     
                     {inputError && <div style={{color: 'red', margin: '10px 0'}}>{inputError}</div>}
                     
-                    <form onSubmit={(e) => {
-                        e.preventDefault();
-                        generateFilledStory();
-                    }}>
-                        {story.blanks.map((blank) => (
-                            <div className="form-group" key={blank.id}>
-                                <label htmlFor={blank.id}>
-                                    {blank.type.charAt(0).toUpperCase() + blank.type.slice(1).toLowerCase()}
-                                    {blank.description ? ` (${blank.description})` : ''}:
-                                </label>
-                                <input
-                                    type="text"
-                                    id={blank.id}
-                                    value={userInputs[blank.id]}
-                                    onChange={(e) => handleInputChange(blank.id, e.target.value)}
-                                    placeholder={`Enter a ${blank.type.toLowerCase()}`}
-                                />
-                            </div>
-                        ))}
-                        
-                        <button type="submit" className="button">
-                            Generate Story & Puzzle
-                        </button>
-                    </form>
+                    <div className="blank-hints">
+                        <h3>Word List:</h3>
+                        <ul>
+                            {story.blanks.map((blank) => (
+                                <li key={blank.id}>
+                                    <strong>{blank.type.charAt(0).toUpperCase() + blank.type.slice(1).toLowerCase()}</strong>
+                                    {blank.description ? ` - ${blank.description}` : ''}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    
+                    <button onClick={generateFilledStory} className="button">
+                        Generate Story & Puzzle
+                    </button>
                 </div>
                 
                 <div className="card">
