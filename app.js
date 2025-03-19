@@ -49,7 +49,7 @@ function App() {
 
 // Solo Mode Component
 function SoloMode() {
-    const [gameState, setGameState] = useState('loading'); // loading, input, generating, puzzle
+    const [gameState, setGameState] = useState('start'); 
     const [story, setStory] = useState(null);
     const [userInputs, setUserInputs] = useState({});
     const [filledStory, setFilledStory] = useState('');
@@ -58,9 +58,8 @@ function SoloMode() {
     const [isGeneratingImage, setIsGeneratingImage] = useState(false);
     const [inputError, setInputError] = useState('');
     
-    // Fetch story template on component mount
+    // Fetch ghost times on component mount
     useEffect(() => {
-        generateStoryTemplate();
         // Fetch ghost times from database
         fetchGhostTimes();
     }, []);
@@ -158,7 +157,7 @@ function SoloMode() {
             
             // Generate image based on the filled story
             const result = await websim.imageGen({
-                prompt: `${config.imageGeneration.basePrompt} ${storyText.slice(0, 200)}`, // Use first 200 chars to avoid too long prompts
+                prompt: `${config.imageGeneration.basePrompt} ${storyText.slice(0, 200)}`, 
                 aspect_ratio: config.imageGeneration.aspectRatio
             });
             
@@ -199,14 +198,57 @@ function SoloMode() {
         }
     };
     
-    const resetGame = () => {
+    const startGame = () => {
         setGameState('loading');
+        generateStoryTemplate();
+    };
+    
+    const resetGame = () => {
+        setGameState('start');
         setUserInputs({});
         setFilledStory('');
         setPuzzleImageUrl('');
         setInputError('');
-        generateStoryTemplate();
     };
+    
+    if (gameState === 'start') {
+        return (
+            <div className="card">
+                <h2>Mad Libs Story Puzzle</h2>
+                <p>Create a fun and unique story by filling in the blanks!</p>
+                <button onClick={startGame} className="button">
+                    Start Mad Libs
+                </button>
+                
+                <div className="card" style={{marginTop: '20px'}}>
+                    <h3>Ghost Times</h3>
+                    <p>Compete against these times from other players:</p>
+                    {ghostTimes.length > 0 ? (
+                        <table className="leaderboard">
+                            <thead>
+                                <tr>
+                                    <th>Player</th>
+                                    <th>Completion Time</th>
+                                    <th>Blanks Filled</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {ghostTimes.map((ghost) => (
+                                    <tr key={ghost.id} className="ghost">
+                                        <td>{ghost.username}</td>
+                                        <td>{new Date(ghost.timeCompleted).toLocaleString()}</td>
+                                        <td>{ghost.inputCount}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    ) : (
+                        <p>No ghost times recorded yet. Be the first!</p>
+                    )}
+                </div>
+            </div>
+        );
+    }
     
     if (gameState === 'loading') {
         return (
