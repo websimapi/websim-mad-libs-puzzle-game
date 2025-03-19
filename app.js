@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import ReactDOM from 'react-dom/client';
+import ReactDOM from 'react-dom';
 import { config } from './config.js';
 
 // Initialize WebSocket for multiplayer features
@@ -396,6 +396,4 @@ function GlobalChat() {
 }
 
 // Render the App
-const root = ReactDOM.createRoot(document.getElementById('app'));
-root.render(<App />);
-
+ReactDOM.render(<App />, document.getElementById('app'));
